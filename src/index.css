@@ -1,8 +1,270 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{background:#fffaf0;font-family:'Poppins',system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){body{background:#1b1511;color:#f5f5f4}}
-@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
-.fl{animation:fl 5s ease-in-out infinite}
+
+:root {
+  --paper: 251 244 228;
+  --card: 255 253 247;
+  --ink: 38 25 15;
+  --muted: 110 92 72;
+  --line: 229 216 187;
+  --accent: 46 125 70;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: 20 17 13;
+    --card: 31 26 20;
+    --ink: 244 236 221;
+    --muted: 180 165 143;
+    --line: 58 48 36;
+    --accent: 111 196 98;
+  }
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+:focus-visible { outline: 3px solid #f4b41a; outline-offset: 2px; border-radius: 6px; }
+
+@layer components {
+  .wrap { @apply max-w-6xl mx-auto px-5; }
+  .h2 { @apply font-display font-extrabold text-[2rem] sm:text-5xl leading-[1.05]; }
+  .kicker { @apply font-display font-semibold text-accent text-lg; }
+  .btn { @apply inline-flex items-center justify-center gap-2 font-display font-bold rounded-full px-6 py-3 transition active:scale-95; }
+  .btn-manjal { @apply btn bg-manjal text-leaf-950 hover:bg-[#ffc533]; }
+  .btn-ghost { @apply btn border-2 border-white/60 text-white hover:bg-white/10; }
+  .btn-leaf { @apply btn bg-leaf-800 text-white hover:bg-leaf-600; }
+}
+
+/* kolam pulli: dotted divider */
+.pulli {
+  height: 10px;
+  background: radial-gradient(circle, #f4b41a 2.5px, transparent 3px) center / 16px 10px repeat-x;
+}
+
+/* vaazhai ilai narambu: faint leaf-vein texture for green sections */
+.ilai-bg {
+  background-color: #174a2c;
+  background-image:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 26px),
+    radial-gradient(120% 80% at 80% 0%, #2e7d46 0%, transparent 60%);
+}
+
+/* ---------- animations ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bob { 50% { transform: translateY(-10px) rotate(var(--tilt, -8deg)); } }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes aavi {
+  0% { stroke-dashoffset: 60; opacity: 0; transform: translateY(8px); }
+  35% { opacity: 0.9; }
+  100% { stroke-dashoffset: 0; opacity: 0; transform: translateY(-14px); }
+}
+@keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgb(88 176 74 / 0.7); } 100% { box-shadow: 0 0 0 10px rgb(88 176 74 / 0); } }
+@keyframes bump { 40% { transform: scale(1.06); } }
+@keyframes slide-up { from { transform: translateY(120%); } }
+
+.thali-spin { animation: spin 140s linear infinite; }
+.ring-spin { animation: spin 60s linear infinite reverse; }
+.sticker { --tilt: -8deg; transform: rotate(var(--tilt)); animation: bob 5s ease-in-out infinite; }
+.ticker-track { animation: ticker 32s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.aavi path { stroke-dasharray: 60; animation: aavi 2.6s ease-out infinite; }
+.aavi path:nth-child(2) { animation-delay: 0.5s; }
+.aavi path:nth-child(3) { animation-delay: 1s; }
+.live-dot { animation: pulse-dot 1.8s ease-out infinite; }
+.bump { animation: bump 0.3s ease-out; }
+.slide-up { animation: slide-up 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+
+/* scroll reveal */
+.rv { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--d, 0ms); }
+.rv.in { opacity: 1; transform: none; }
+
+/* dishes landing on the banana leaf */
+.sv { opacity: 0; transform: translateY(-26px) scale(0.5); transform-box: fill-box; transform-origin: center; transition: opacity 0.25s ease, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.sv.on { opacity: 1; transform: none; }
+
+/* bill-book slip edge */
+.slip::before, .slip::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 8px;
+  background: radial-gradient(circle at 6px 0, transparent 5px, rgb(var(--card)) 5.5px) 0 0 / 12px 8px repeat-x;
+}
+.slip::before { top: -7px; }
+.slip::after { bottom: -7px; transform: scaleY(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .rv, .sv { opacity: 1; transform: none; }
+}
+
+/* =====================================================================
+   Motion layer
+   ===================================================================== */
+
+/* intro: two leaf halves part like a curtain */
+.intro-half { transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1); }
+.intro-open .intro-top { transform: translateY(-101%); }
+.intro-open .intro-bottom { transform: translateY(101%); }
+.intro-logo { animation: intro-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; transition: opacity 0.3s, transform 0.5s; }
+.intro-open .intro-logo { opacity: 0; transform: scale(1.6); }
+@keyframes intro-pop { from { opacity: 0; transform: scale(0.4) rotate(-30deg); } }
+
+/* scroll progress */
+.progress { transform: scaleX(var(--scroll, 0)); transform-origin: left; }
+
+/* thoranam: mango leaves and marigolds swaying over the entrance */
+@keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.thoranam > * { transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite alternate; }
+
+/* hero entrance (starts when the header gets .ready) */
+.hero-in { opacity: 0; transform: translateY(26px); }
+.ready .hero-in { animation: hero-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes hero-in { to { opacity: 1; transform: none; } }
+.rise { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.rise > span { display: inline-block; transform: translateY(115%) rotate(6deg); transform-origin: left bottom; }
+.ready .rise > span { animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes rise { to { transform: none; } }
+.plate-in { opacity: 0; transform: scale(0.5) rotate(-60deg); }
+.ready .plate-in { animation: plate-in 1.2s cubic-bezier(0.2, 1.2, 0.3, 1) 0.15s both; }
+@keyframes plate-in { to { opacity: 1; transform: none; } }
+.plate-tilt { transform: perspective(1000px) rotateX(var(--px, 0deg)) rotateY(var(--py, 0deg)); transition: transform 0.4s ease-out; }
+
+/* dishes orbiting the plate, staying upright */
+.orbit { animation: spin 46s linear infinite; }
+.orbit > * { animation: spin 46s linear infinite reverse; }
+@keyframes drift {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  12%, 80% { opacity: 0.55; }
+  100% { transform: translate(var(--dx, 40px), -260px) rotate(220deg); opacity: 0; }
+}
+.drift { animation: drift var(--t, 14s) linear infinite; animation-delay: var(--d, 0s); opacity: 0; }
+
+/* buttons: light sweep */
+.btn-manjal, .btn-leaf { position: relative; overflow: hidden; }
+.btn-manjal::after, .btn-leaf::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+}
+.btn-manjal:hover::after, .btn-leaf:hover::after { transform: translateX(120%) skewX(-20deg); transition: transform 0.7s ease; }
+
+/* menu cards: follow the pointer in 3D */
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out, box-shadow 0.3s; }
+.tilt .glare {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.3), transparent 45%);
+}
+.tilt:hover .glare { opacity: 1; }
+
+/* big outlined words that slide as you scroll */
+.band-text {
+  font-size: clamp(4rem, 15vw, 12rem); line-height: 0.95; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 2px rgb(var(--accent) / 0.55);
+  transform: translateX(calc(var(--p, 0.5) * var(--shift, -30%)));
+  will-change: transform;
+}
+.band-text b { color: rgb(var(--accent)); -webkit-text-stroke: 0; }
+
+/* reviews print out like a bill (the clip sits on a child: a fully clipped element never reports as in view) */
+.print { clip-path: inset(0 0 100% 0); transform: translateY(-28px); transition: clip-path 1.1s steps(14), transform 1.1s steps(14); transition-delay: var(--d, 0ms); }
+.rv.in > .print { clip-path: inset(-12px -12px -12px -12px); transform: none; }
+
+/* "now" needle on the opening-hours track */
+@keyframes needle { 50% { transform: translateX(-50%) scaleY(1.15); } }
+.needle { animation: needle 1.6s ease-in-out infinite; }
+@keyframes pin-drop { 0% { transform: translateY(-40px); opacity: 0; } 60% { transform: translateY(4px); opacity: 1; } 80% { transform: translateY(-6px); } 100% { transform: none; } }
+.rv.in .pin-drop { animation: pin-drop 0.8s cubic-bezier(0.3, 1.3, 0.5, 1) 0.3s both; }
+
+/* ---------- scroll-scrubbed: everything below moves with --p, not with time ---------- */
+
+/* pinned storytelling: a tall track with a stage that sticks under the navbar */
+.pin-track { position: relative; height: var(--len, 300vh); }
+.pin-stage { position: sticky; top: 68px; height: calc(100svh - 68px); overflow: hidden; }
+/* short screens (landscape phones, small laptop windows): no pinning, the section is laid out normally */
+@media (max-height: 600px) {
+  .pin-track { height: auto; }
+  .pin-stage { position: static; height: auto; padding-block: 3.5rem; }
+  .kaapi-ring, .pin-hint { display: none; }
+  .pin-media { max-width: min(420px, 44vw) !important; }
+}
+
+/* hero: as it scrolls away the plate turns and grows, the copy lifts and fades */
+/* On phones the hero is a tall stack, so the copy must stay readable and the plate must stay inside the screen */
+@media (min-width: 1024px) {
+  .hero-copy { transform: translateY(calc(var(--p, 0) * -90px)); opacity: calc(1 - var(--p, 0) * 1.6); }
+  .hero-plate { transform: translateY(calc(var(--p, 0) * 70px)) scale(calc(1 + var(--p, 0) * 0.2)); }
+  .hero-sticker { transform: translateY(calc(var(--p, 0) * -140px)); }
+}
+.scribble { stroke-dasharray: 320; stroke-dashoffset: 320; }
+.ready .scribble { animation: draw 0.9s cubic-bezier(0.6, 0, 0.3, 1) 1s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes nudge { 50% { transform: translateY(7px); } }
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+
+/* menu photos drift inside their frames */
+.card-photo { translate: 0 calc((var(--p, 0.5) - 0.5) * -44px); }
+
+/* words light up one after another as the line rises through the screen */
+.scrub-word { opacity: clamp(0.14, calc((var(--p, 1) - var(--at)) * 14), 1); transition: opacity 0.15s linear; }
+
+/* leaf stage */
+.leaf-scale { transform: scale(calc(0.86 + var(--p, 1) * 0.14)) rotate(calc((1 - var(--p, 1)) * -5deg)); }
+.serve-name { animation: serve-name 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes serve-name { from { opacity: 0; transform: translateY(60%) rotate(4deg); } }
+
+/* coffee stage: the photo opens from a porthole on the pour to the full frame */
+.kaapi-photo { clip-path: circle(calc(19% + min(var(--p, 1) * 1.7, 1) * 62%) at 47% 44%); }
+.kaapi-photo img { transform: scale(calc(1.5 - min(var(--p, 1) * 1.7, 1) * 0.5)); transform-origin: 47% 44%; }
+.kaapi-ring { transform: rotate(calc(var(--p, 0) * 300deg)); opacity: calc(1 - max(var(--p, 0) - 0.35, 0) * 4); }
+.kaapi-line { opacity: clamp(0, calc((var(--p, 1) - var(--at)) * 9), 1); transform: translateY(calc((1 - clamp(0, calc((var(--p, 1) - var(--at)) * 9), 1)) * 36px)); }
+.steam-real path { stroke-dasharray: 90; animation: aavi 3.4s ease-out infinite; }
+.steam-real path:nth-child(2) { animation-delay: 1.1s; }
+.steam-real path:nth-child(3) { animation-delay: 2.1s; }
+
+/* Find us: one big map, muted until you touch it, easing out of a slight zoom as it scrolls in */
+.map-zoom { transform: scale(calc(1.14 - min(var(--p, 1) * 2.2, 1) * 0.14)); }
+.map-frame { filter: grayscale(0.55) contrast(1.05) brightness(0.92); transition: filter 0.5s ease; }
+.map-zoom:hover .map-frame { filter: none; }
+@keyframes ripple { from { transform: scale(0.5); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+.map-ripple { animation: ripple 2s ease-out infinite; }
+.map-ripple + .map-ripple { animation-delay: 1s; }
+@keyframes pin-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.map-pin { animation: pin-bounce 1.4s ease-in-out infinite; }
+@keyframes ring-ring { 0%, 55%, 100% { transform: rotate(0); } 5%, 25%, 45% { transform: rotate(-16deg); } 15%, 35% { transform: rotate(16deg); } }
+.ring-ring { animation: ring-ring 2.4s ease-in-out infinite; transform-origin: 50% 60%; }
+.foot-h { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #f4b41a; margin-bottom: 0.85rem; }
+.foot-link { color: rgb(255 255 255 / 0.75); transition: color 0.2s; }
+.foot-link:hover { color: #f4b41a; }
+/* room for the floating cart bar, only while it is on screen */
+body:has(#cart-target) .site-footer { padding-bottom: 5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in, .rise > span, .plate-in, .print { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .drift, .intro { display: none !important; }
+  .band-text, .hero-copy, .hero-plate, .hero-sticker, .leaf-scale, .map-zoom, .kaapi-photo img, .kaapi-line { transform: none !important; opacity: 1 !important; }
+  .kaapi-photo { clip-path: none !important; }
+  .scrub-word { opacity: 1 !important; }
+  .scribble { stroke-dashoffset: 0; }
+  .pin-track { height: auto !important; }
+  .pin-stage { position: static; height: auto; padding-block: 4rem; }
+  .kaapi-ring, .nudge { display: none; }
+}
+
+/* Find us card slides in from the side */
+.rv.from-left { transform: translateX(-48px); }
+.rv.from-left.in { transform: none; }
+
+/* horizontal chip rows scroll without showing a bar */
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+/* wordmark: the full stop is a manjal dot that hops when you hover the logo */
+.wordmark-dot { display: inline-block; width: 0.2em; height: 0.2em; margin-left: 0.07em; border-radius: 50%; background: #f4b41a; }
+@keyframes dot-hop { 40% { transform: translateY(-0.45em); } 70% { transform: translateY(0); } 85% { transform: translateY(-0.12em); } }
+a:hover .wordmark-dot { animation: dot-hop 0.6s ease-out; }
+
+/* hero plate slider: photos cross-fade while the new one settles out of a slight zoom */
+.slide { opacity: 0; transform: scale(1.18); transition: opacity 0.8s ease, transform 3.8s ease-out; }
+.slide.on { opacity: 1; transform: scale(1.04); }
